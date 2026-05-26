@@ -9,15 +9,13 @@ import {
   BellOutlined,
   FormOutlined,
   CarOutlined,
-  ToolOutlined,
+  InboxOutlined,
   LineChartOutlined,
   QuestionCircleOutlined,
   BulbOutlined,
-  AppstoreOutlined,
   DollarOutlined,
   SolutionOutlined,
-  LockOutlined,
-  PoweroffOutlined,
+  SettingOutlined,
 } from "@ant-design/icons";
 import { useCompanyPath } from "@views/AuthContext.jsx";
 
@@ -73,7 +71,7 @@ export default function TechnicianHome({ onLogout }) {
     {
       key: "inventory",
       label: "Inventory",
-      icon: <ToolOutlined />,
+      icon: <InboxOutlined />,
       path: cp("/technician/inventory"),
       color: "#7d6608",
     },
@@ -110,22 +108,13 @@ export default function TechnicianHome({ onLogout }) {
       color: "#5d6d7e",
     },
 
-   
-
     /* ── Account ── */
     {
-      key: "change-pass",
-      label: "Change Password",
-      icon: <LockOutlined />,
+      key: "settings",
+      label: "Manage Profile & Password",
+      icon: <SettingOutlined />,
       path: cp("/technician/change-password"),
       color: "#784212",
-    },
-    {
-      key: "end-day",
-      label: "End Your Day",
-      icon: <PoweroffOutlined />,
-      path: "__logout__",
-      color: "#922b21",
     },
   ];
 

@@ -1,12 +1,13 @@
+/* index.css or App.css */
 :root {
-  --background: #fefefe;
+  --background: #ffff;
   --foreground: #171717;
-  --primary: #be3455;
+  --primary: #701a40;
+  --dark: #2d0a1a;
+  --gold: #f5b041;
   --max-width: 1600px;
-  --font-family: "Nunito", sans-serif;
   --header-height: 70px;
-  --footer-height: 70px;
-  --hf-height: 140px;
+  --font-family: "Times New Roman", Times, serif;
 }
 
 html,
@@ -14,11 +15,12 @@ body {
   max-width: 100%;
   min-height: 100dvh;
   overflow-x: hidden;
+  font-family: var(--font-family) !important;
 }
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: var(--font-family);
+  font-family: var(--font-family) !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -26,6 +28,7 @@ body {
   box-sizing: border-box;
   padding: 0;
   margin: 0;
+  font-family: inherit;
 }
 
 a {
@@ -43,10 +46,12 @@ a {
   position: fixed;
   z-index: 1;
   width: 100%;
-  background-color: #ffff !important;
-  border-bottom: 1px solid #d1d5db;
   padding: 0px 20px !important;
   height: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--footer-height);
 }
 .app-header-content {
   height: 100%;
@@ -54,12 +59,15 @@ a {
   margin: auto !important;
 }
 .app-container {
-  background-color: var(--background) !important;
-  min-height: calc(100dvh - var(--header-height)) !important;
+  background: radial-gradient(
+    circle at 50% 0%,
+    var(--primary) 0%,
+    var(--dark) 100%
+  );
+  min-height: calc(100dvh - var(--hf-height)) !important;
   width: 100%;
-  max-width: var(--max-width);
-  margin: auto;
-  padding-top: var(--header-height) !important;
+  max-width: var(--max-width, 1440px);
+  margin: 0 auto;
 }
 .app-footer {
   height: var(--footer-height);
@@ -72,7 +80,9 @@ a {
 }
 
 .full-height {
-  min-height: calc(100dvh - var(--hf-height));
+  min-height: calc(100dvh);
+  width: 100%;
+  max-width: var(--max-width, 1440px);
 }
 .full-height-with-footer {
   min-height: calc(100dvh - var(--footer-height));
@@ -83,8 +93,4 @@ a {
 
 .text-center {
   text-align: center;
-}
-.ant-switch-checked,
-.ant-tabs-ink-bar {
-  background-color: #1890ff !important;
 }

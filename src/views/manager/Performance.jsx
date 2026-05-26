@@ -946,7 +946,11 @@ function TechHeader({ name, callsDone, callsTotal, rank }) {
   return (
     <div
       style={{
-        background: `linear-gradient(135deg,${BRAND} 0%,#9d174d 100%)`,
+        background: `radial-gradient(
+        circle at 50% 0%,
+        #701a40 0%,
+        #2d0a1a 100%
+      )`,
         borderRadius: 16,
         padding: "24px 28px",
         marginBottom: 20,

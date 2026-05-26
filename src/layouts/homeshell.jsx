@@ -2,106 +2,52 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, Flex, Typography, Grid } from "antd";
 
-const { Text, Title } = Typography;
+const { Text } = Typography;
 const { useBreakpoint } = Grid;
 
-/* ── MenuCard ─────────────────────────────────────────────── */
-function MenuCard({ item, onClick }) {
-  const screens = useBreakpoint();
-  const iconSize = screens.md ? 64 : 52;
-  const fontSize = screens.md ? 28 : 22;
+const BRAND = "#701a40";
+const GOLD = "#f5b041";
 
-  return (
-    <Card
-      hoverable
-      onClick={onClick}
-      style={{
-        borderRadius: 16,
-        textAlign: "center",
-        height: "100%",
-        border: "none",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
-        transition: "all 0.25s ease",
-      }}
-      styles={{ body: { padding: screens.md ? 24 : 16 } }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.transform = "translateY(-4px)";
-        e.currentTarget.style.boxShadow = "0 12px 32px rgba(0,0,0,0.15)";
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.transform = "translateY(0)";
-        e.currentTarget.style.boxShadow = "0 4px 20px rgba(0,0,0,0.08)";
-      }}
-    >
-      <Flex vertical align="center" gap={12}>
-        <Flex
-          align="center"
-          justify="center"
-          style={{
-            width: iconSize,
-            height: iconSize,
-            borderRadius: 16,
-            background: item.color,
-            fontSize,
-            color: "#fff",
-            boxShadow: `0 6px 20px ${item.color}55`,
-          }}
-        >
-          {item.icon}
-        </Flex>
-        <Text
-          style={{
-            fontSize: screens.md ? 14 : 12,
-            fontWeight: 600,
-            color: "#333",
-            letterSpacing: 0.2,
-          }}
-        >
-          {item.label}
-        </Text>
-      </Flex>
-    </Card>
-  );
-}
-
-/* ── HomePageShell ────────────────────────────────────────── */
-/* ── HomePageShell ────────────────────────────────────────── */
-const HomePageShell = ({ title, subtitle, items, accentColor = "#f5b041", columns = 3 }) => {
+export default function HomePageShell({ items = [], ...rest }) {
   const screens = useBreakpoint();
   const navigate = useNavigate();
+
+  const count = items.length;
+  const columns = rest.columns ?? (screens.xl ? 3 : screens.md ? 2 : 2);
+  const maxWidth = screens.md
+    ? columns === 1
+      ? 260
+      : columns === 2
+        ? 540
+        : 860
+    : 520;
+  const mobileColumns = screens.md ? columns : 2;
 
   return (
     <Flex
       vertical
       align="center"
+      justify="center"
       style={{
-        background: "linear-gradient(135deg, #701a40 0%, #5a1430 100%)",
-        padding: screens.md ? "48px 20px" : "28px 16px",
+        background: `radial-gradient(
+        circle at 50% 0%,
+        #701a40 0%,
+        #2d0a1a 100%
+      )`,
+
         minHeight: "calc(100dvh - 64px)",
+        padding: screens.md ? "32px 20px" : "20px 12px 28px",
+        position: "relative",
+        width: "100%",
       }}
     >
-      {/* Heading */}
-      <Flex
-        vertical
-        align="center"
-        style={{ marginBottom: screens.md ? 48 : 28, textAlign: "center" }}
-      >
-        <Title level={2} style={{ color: "#ffffff", fontWeight: 300, margin: 0 }}>
-          {title}
-        </Title>
-        <Text style={{ color: "rgba(255,255,255,0.65)", fontSize: 15, marginTop: 8 }}>
-          {subtitle}
-        </Text>
-      </Flex>
-
-      {/* Configurable columns per row */}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: `repeat(${columns}, 1fr)`,
-          gap: screens.md ? 20 : 12,
+          gridTemplateColumns: `repeat(${Math.max(1, Math.min(mobileColumns, count || 1))}, minmax(0, 1fr))`,
+          gap: screens.md ? 28 : screens.sm ? 16 : 12,
           width: "100%",
-          maxWidth: columns === 2 ? 460 : 680,
+          maxWidth,
         }}
       >
         {items.map((item) => (
@@ -112,9 +58,95 @@ const HomePageShell = ({ title, subtitle, items, accentColor = "#f5b041", column
           />
         ))}
       </div>
+
+      <Text
+        style={{
+          position: screens.md ? "absolute" : "static",
+          right: screens.md ? 24 : 16,
+          bottom: screens.md ? 18 : 0,
+          marginTop: screens.md ? 0 : 18,
+          color: "#a6a6a6",
+          fontSize: 11,
+        }}
+      >
+        Powered by <span style={{ color: GOLD, fontWeight: 600 }}>Iravya</span>
+      </Text>
     </Flex>
   );
-};
+}
 
+function MenuCard({ item, onClick }) {
+  const screens = useBreakpoint();
+  const iconSize = screens.md ? 60 : screens.sm ? 56 : 52;
 
-export default HomePageShell;
+  return (
+    <Card
+      hoverable
+      onClick={onClick}
+      style={{
+        borderRadius: 20,
+        border: "none",
+        background: "#fff",
+        boxShadow: "0 10px 30px rgba(0,0,0,0.15)",
+        transition: "all 0.3s ease",
+        textAlign: "center",
+        height: "100%",
+      }}
+      styles={{
+        body: {
+          padding: screens.md
+            ? "32px 24px"
+            : screens.sm
+              ? "26px 18px"
+              : "22px 14px",
+          height: "100%",
+          boxSizing: "border-box",
+        },
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.transform = "translateY(-6px)";
+        e.currentTarget.style.boxShadow = "0 15px 35px rgba(0,0,0,0.25)";
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.transform = "translateY(0)";
+        e.currentTarget.style.boxShadow = "0 10px 30px rgba(0,0,0,0.15)";
+      }}
+    >
+      <Flex
+        vertical
+        align="center"
+        justify="center"
+        gap={12}
+        style={{ height: "100%" }}
+      >
+        <Flex
+          align="center"
+          justify="center"
+          style={{
+            width: iconSize,
+            height: iconSize,
+            borderRadius: 14,
+            background: item.color || BRAND,
+            color: "#fff",
+            boxShadow: `0 8px 20px ${item.color || BRAND}44`,
+            fontSize: screens.md ? 26 : 22,
+            flexShrink: 0,
+          }}
+        >
+          {item.icon}
+        </Flex>
+
+        <Text
+          strong
+          style={{
+            fontSize: screens.md ? 15 : 14,
+            color: "#1a1a1a",
+            lineHeight: 1.2,
+          }}
+        >
+          {item.label}
+        </Text>
+      </Flex>
+    </Card>
+  );
+}

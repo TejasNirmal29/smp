@@ -22,7 +22,6 @@ const BRAND = "#701a40";
 const DARK = "#5a1430";
 const GOLD = "#f5b041";
 
-
 const COMPANY_MAP = {
   igi: { name: "International Gemological Institute", code: "IGI" },
   igr: { name: "Iravya Group", code: "IGR" },
@@ -39,7 +38,7 @@ const Req = ({ children }) => (
   </span>
 );
 
-export default function ServiceRequest() { 
+export default function ServiceRequest() {
   const [form] = Form.useForm();
   const [fileList, setFileList] = useState([]);
   const [submitted, setSubmitted] = useState(false);
@@ -175,7 +174,11 @@ export default function ServiceRequest() {
             width: 52,
             height: 52,
             borderRadius: 14,
-            background: `linear-gradient(135deg, ${BRAND} 0%, ${DARK} 100%)`,
+            background: `radial-gradient(
+        circle at 50% 0%,
+        #701a40 0%,
+        #2d0a1a 100%
+      )`,
             fontWeight: 800,
             fontSize: 22,
             color: GOLD,
@@ -470,7 +473,11 @@ export default function ServiceRequest() {
             width: 22,
             height: 22,
             borderRadius: 6,
-            background: `linear-gradient(135deg, ${BRAND} 0%, ${DARK} 100%)`,
+            background: `radial-gradient(
+        circle at 50% 0%,
+        #701a40 0%,
+        #2d0a1a 100%
+      )`,
             fontWeight: 800,
             fontSize: 10,
             color: GOLD,

@@ -91,7 +91,11 @@ export default function Login() {
       justify="center"
       style={{
         minHeight: "100dvh",
-        background: `linear-gradient(135deg, ${BRAND} 0%, ${DARK} 100%)`,
+        background: `radial-gradient(
+        circle at 50% 0%,
+        #701a40 0%,
+        #2d0a1a 100%
+      )`,
         padding: "24px 16px",
       }}
     >
@@ -115,13 +119,8 @@ export default function Login() {
         >
           I
         </Flex>
-        <Title
-          level={3}
-          style={{
-            color: "#fff",
-          }}
-        >
-          Iravya
+        <Title level={3} style={{ color: "#fff", marginBottom: 0 }}>
+          Service Management
         </Title>
         <Text
           style={{
@@ -132,7 +131,7 @@ export default function Login() {
             marginTop: 2,
           }}
         >
-          Service Management
+          Login Portal
         </Text>
       </Flex>
 
@@ -259,6 +258,13 @@ export default function Login() {
               <SearchOutlined style={{ marginRight: 4 }} />
               Track ticket →
             </Link>
+          </Text>
+        </Flex>
+
+        <Flex justify="center" style={{ marginTop: 24 }}>
+          <Text style={{ fontSize: 11, color: "#bfbfbf" }}>
+            Powered by{" "}
+            <span style={{ fontWeight: 600, color: GOLD }}>Iravya</span>
           </Text>
         </Flex>
 
