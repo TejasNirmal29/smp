@@ -19,6 +19,7 @@ import {
 } from "@ant-design/icons";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "@views/AuthContext.jsx";
+import { addAuditLog, buildUserKey, getMfa } from "@utils/appState";
 
 const { Text, Title } = Typography;
 const BRAND = "#701a40";
@@ -69,15 +70,35 @@ export default function Login() {
           u.password === password,
       );
       if (user) {
-        message.success(`Welcome, ${user.label}!`);
-        login(user);
         const slug = user.companyName
           .toLowerCase()
           .replace(/[^a-z0-9\s-]/g, "")
           .trim()
           .replace(/\s+/g, "-");
+        const userKey = buildUserKey({
+          companySlug: slug,
+          role: user.role,
+          username: user.username,
+        });
+        const mfa = getMfa(userKey);
+        message.success(`Welcome, ${user.label}!`);
+        login(user);
+        addAuditLog({
+          actor: user.name,
+          role: user.role,
+          action: mfa.enabled ? "Login success (MFA enabled)" : "Login success",
+          module: "Authentication",
+          status: "success",
+        });
         navigate(`/${slug}/${user.role}/home`, { replace: true });
       } else {
+        addAuditLog({
+          actor: username,
+          role: "unknown",
+          action: "Login failed",
+          module: "Authentication",
+          status: "failed",
+        });
         setError("Invalid username or password.");
       }
       setLoading(false);
@@ -244,7 +265,7 @@ export default function Login() {
           <Text style={{ fontSize: 12, color: "#bbb" }}>
             Customer?{" "}
             <a
-              href="/igi/service-request"
+              href="/service-request?code=IGI"
               style={{ color: BRAND, fontWeight: 600, textDecoration: "none" }}
             >
               Submit a request →

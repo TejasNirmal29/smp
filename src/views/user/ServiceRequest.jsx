@@ -10,11 +10,19 @@ import {
   Upload,
   Typography,
   Flex,
+  Select,
+  DatePicker,
 } from "antd";
 import { InboxOutlined, CheckCircleFilled } from "@ant-design/icons";
-import { useParams } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import {
+  getVendors,
+  getWarrantyClaims,
+  setWarrantyClaims,
+} from "@utils/appState";
 
 const { TextArea } = Input;
+const { Option } = Select;
 const { Text, Title } = Typography;
 const { Dragger } = Upload;
 
@@ -42,10 +50,25 @@ export default function ServiceRequest() {
   const [form] = Form.useForm();
   const [fileList, setFileList] = useState([]);
   const [submitted, setSubmitted] = useState(false);
-  const { company } = useParams();
+  const location = useLocation();
+  const vendors = getVendors();
 
-  /* ── Read /:company from URL path ───────────────────────── */
-  const companyParam = company?.toLowerCase() || "";
+  /* ── Read public code/company from query string (e.g. ?code=IGI) ── */
+  const search = new URLSearchParams(location.search);
+  const codeParamRaw = (
+    search.get("code") ||
+    search.get("company") ||
+    ""
+  ).trim();
+  let companyParam = "";
+  if (codeParamRaw) {
+    const cp = codeParamRaw.toLowerCase();
+    // If a code like 'IGI' is passed, find its slug key in COMPANY_MAP
+    const matched = Object.keys(COMPANY_MAP).find(
+      (k) => COMPANY_MAP[k].code.toLowerCase() === cp,
+    );
+    companyParam = matched || cp;
+  }
   const companyInfo = COMPANY_MAP[companyParam] || null;
   const isLocked = Boolean(companyInfo); // disable field when found
 
@@ -76,6 +99,25 @@ export default function ServiceRequest() {
 
   const onFinish = (values) => {
     console.log("Service request:", { ...values, images: fileList });
+    if (values.warrantyClaim === "Yes") {
+      const nextClaims = [
+        {
+          id: Date.now(),
+          ticketNo:
+            values.customerCode || `REQ-${Date.now().toString().slice(-6)}`,
+          serialNumber: values.serialNumber || "",
+          customer: values.name,
+          vendor: values.vendor || "Open vendor",
+          product: values.issueBrief,
+          warrantyType: values.warrantyType || "Replacement",
+          status: "Open",
+          filedOn: new Date().toISOString().slice(0, 10),
+          expiry: values.warrantyEndDate?.format("YYYY-MM-DD") || "",
+        },
+        ...getWarrantyClaims(),
+      ];
+      setWarrantyClaims(nextClaims);
+    }
     message.success("Your service request has been submitted!");
     form.resetFields();
     // Re-lock the code after reset if company is from URL
@@ -353,6 +395,58 @@ export default function ServiceRequest() {
                   maxLength={80}
                   showCount
                 />
+              </Form.Item>
+            </Col>
+
+            {/* Serial Number */}
+            <Col xs={24} md={12}>
+              <Form.Item label="Serial Number" name="serialNumber">
+                <Input placeholder="Device serial number" size="large" />
+              </Form.Item>
+            </Col>
+
+            {/* Vendor */}
+            <Col xs={24} md={12}>
+              <Form.Item label="Vendor" name="vendor">
+                <Select placeholder="Select vendor">
+                  {vendors.map((vendor) => (
+                    <Option key={vendor.id} value={vendor.name}>
+                      {vendor.name}
+                    </Option>
+                  ))}
+                </Select>
+              </Form.Item>
+            </Col>
+
+            {/* Warranty Claim */}
+            <Col xs={24} md={12}>
+              <Form.Item
+                label="Warranty Claim"
+                name="warrantyClaim"
+                initialValue="No"
+              >
+                <Select>
+                  <Option value="No">No</Option>
+                  <Option value="Yes">Yes</Option>
+                </Select>
+              </Form.Item>
+            </Col>
+
+            {/* Warranty Type */}
+            <Col xs={24} md={12}>
+              <Form.Item label="Warranty Type" name="warrantyType">
+                <Select placeholder="Select warranty type">
+                  <Option value="On-site">On-site</Option>
+                  <Option value="Replacement">Replacement</Option>
+                  <Option value="Carry-in">Carry-in</Option>
+                </Select>
+              </Form.Item>
+            </Col>
+
+            {/* Warranty End Date */}
+            <Col xs={24} md={12}>
+              <Form.Item label="Warranty End Date" name="warrantyEndDate">
+                <DatePicker style={{ width: "100%" }} format="DD/MM/YYYY" />
               </Form.Item>
             </Col>
 

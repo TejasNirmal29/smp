@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Card, Flex, Typography, Grid } from "antd";
+import { Card, Flex, Typography, Grid, Input, Empty } from "antd";
+import { SearchOutlined } from "@ant-design/icons";
 
 const { Text } = Typography;
 const { useBreakpoint } = Grid;
@@ -11,8 +12,17 @@ const GOLD = "#f5b041";
 export default function HomePageShell({ items = [], ...rest }) {
   const screens = useBreakpoint();
   const navigate = useNavigate();
+  const [query, setQuery] = useState("");
 
-  const count = items.length;
+  const filteredItems = useMemo(() => {
+    const text = query.trim().toLowerCase();
+    if (!text) return items;
+    return items.filter((item) =>
+      `${item.label} ${item.key}`.toLowerCase().includes(text),
+    );
+  }, [items, query]);
+
+  const count = filteredItems.length;
   const columns = rest.columns ?? (screens.xl ? 3 : screens.md ? 2 : 2);
   const maxWidth = screens.md
     ? columns === 1
@@ -27,7 +37,7 @@ export default function HomePageShell({ items = [], ...rest }) {
     <Flex
       vertical
       align="center"
-      justify="center"
+      justify="flex-start"
       style={{
         background: `radial-gradient(
         circle at 50% 0%,
@@ -36,27 +46,88 @@ export default function HomePageShell({ items = [], ...rest }) {
       )`,
 
         minHeight: "calc(100dvh - 64px)",
-        padding: screens.md ? "32px 20px" : "20px 12px 28px",
+        padding: screens.md ? "18px 20px 32px" : "14px 12px 28px",
         position: "relative",
         width: "100%",
       }}
     >
       <div
         style={{
+          width: "100%",
+          maxWidth,
+          marginBottom: screens.md ? 18 : 14,
+        }}
+      >
+        <Input
+          className="home-search-input"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          allowClear
+          prefix={
+            <SearchOutlined style={{ color: "rgba(255,255,255,0.72)" }} />
+          }
+          placeholder="Search home icons"
+          style={{
+            height: 48,
+            borderRadius: 999,
+            background: "rgba(255,255,255,0.06)",
+            border: "1px solid rgba(255,255,255,0.14)",
+            color: "#fff",
+            boxShadow: "0 8px 18px rgba(0,0,0,0.08)",
+            backdropFilter: "blur(10px)",
+            WebkitBackdropFilter: "blur(10px)",
+          }}
+          styles={{
+            input: {
+              color: "#fff",
+              background: "transparent",
+            },
+            affixWrapper: {
+              background: "rgba(255,255,255,0.06)",
+              borderRadius: 999,
+            },
+            clearIcon: {
+              color: "rgba(255,255,255,0.8)",
+            },
+          }}
+        />
+      </div>
+
+      <div
+        style={{
           display: "grid",
-          gridTemplateColumns: `repeat(${Math.max(1, Math.min(mobileColumns, count || 1))}, minmax(0, 1fr))`,
+          gridTemplateColumns: `repeat(${mobileColumns}, minmax(0, 1fr))`,
           gap: screens.md ? 28 : screens.sm ? 16 : 12,
           width: "100%",
           maxWidth,
         }}
       >
-        {items.map((item) => (
-          <MenuCard
-            key={item.key}
-            item={item}
-            onClick={() => navigate(item.path)}
-          />
-        ))}
+        {count ? (
+          filteredItems.map((item) => (
+            <MenuCard
+              key={item.key}
+              item={item}
+              onClick={() => navigate(item.path)}
+            />
+          ))
+        ) : (
+          <div
+            style={{
+              gridColumn: "1 / -1",
+              display: "flex",
+              justifyContent: "center",
+            }}
+          >
+            <Empty
+              description={
+                <span style={{ color: "rgba(255,255,255,0.78)" }}>
+                  No icons match your search
+                </span>
+              }
+              image={Empty.PRESENTED_IMAGE_SIMPLE}
+            />
+          </div>
+        )}
       </div>
 
       <Text

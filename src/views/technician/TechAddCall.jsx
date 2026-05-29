@@ -11,9 +11,17 @@ import {
   Col,
   message,
   Divider,
+  DatePicker,
 } from "antd";
 import { useNavigate } from "react-router-dom";
 import { useCompanyPath } from "@views/AuthContext.jsx";
+import {
+  addAuditLog,
+  getCategories,
+  getVendors,
+  getWarrantyClaims,
+  setWarrantyClaims,
+} from "@utils/appState";
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -33,6 +41,8 @@ export default function TechAddCall() {
   const [form] = Form.useForm();
   const navigate = useNavigate();
   const cp = useCompanyPath();
+  const productCategories = getCategories();
+  const vendors = getVendors();
 
   // Only auto-fill company phone; POC fields stay blank for manual entry
   const onCustomerChange = (value) => {
@@ -50,6 +60,34 @@ export default function TechAddCall() {
 
   const onFinish = (values) => {
     console.log("Call Data:", values);
+    const selectedCustomer = customers.find(
+      (customer) => customer.phone === values.customer,
+    );
+    if (values.warrantyClaim === "Yes") {
+      const nextClaims = [
+        {
+          id: Date.now(),
+          ticketNo: `TKT-${Date.now().toString().slice(-6)}`,
+          serialNumber: values.serialNumber || "",
+          customer: selectedCustomer?.name || values.customer,
+          vendor: values.vendor || "Open vendor",
+          product: values.product,
+          warrantyType: values.warrantyType || "Replacement",
+          status: "Open",
+          filedOn: new Date().toISOString().slice(0, 10),
+          expiry: values.warrantyEndDate?.format("YYYY-MM-DD") || "",
+        },
+        ...getWarrantyClaims(),
+      ];
+      setWarrantyClaims(nextClaims);
+    }
+    addAuditLog({
+      actor: "Technician",
+      role: "technician",
+      action: "Added service call",
+      module: "Calls",
+      status: "success",
+    });
     message.success("Call logged successfully!");
     form.resetFields();
     navigate(cp("/technician/all-calls"));
@@ -160,15 +198,67 @@ export default function TechAddCall() {
                   rules={[{ required: true }]}
                 >
                   <Select placeholder="Select product" size="large">
-                    <Option value="Laptop">💻 Laptop</Option>
-                    <Option value="Desktop">🖥️ Desktop Workstation</Option>
-                    <Option value="Workstation">⚙️ Workstation</Option>
-                    <Option value="Switches">🔀 Network Switches</Option>
-                    <Option value="Server">📦 Server</Option>
-                    <Option value="Firewall">🛡️ Firewall</Option>
-                    <Option value="Storage">💾 Storage</Option>
-                    <Option value="Other">📱 Other</Option>
+                    {productCategories.map((cat) => (
+                      <Option key={cat.value} value={cat.value}>
+                        {cat.label}
+                      </Option>
+                    ))}
                   </Select>
+                </Form.Item>
+              </Col>
+
+              <Col xs={24} md={12}>
+                <Form.Item
+                  label="Serial Number"
+                  name="serialNumber"
+                  extra="Enter the device serial number for warranty tracking"
+                >
+                  <Input placeholder="SRL-LAP-1001" />
+                </Form.Item>
+              </Col>
+
+              <Col xs={24} md={12}>
+                <Form.Item
+                  label="Vendor"
+                  name="vendor"
+                  extra="Choose a vendor for this ticket"
+                >
+                  <Select placeholder="Select vendor" allowClear>
+                    {vendors.map((vendor) => (
+                      <Option key={vendor.id} value={vendor.name}>
+                        {vendor.name}
+                      </Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              </Col>
+
+              <Col xs={24} md={12}>
+                <Form.Item
+                  label="Warranty Claim"
+                  name="warrantyClaim"
+                  initialValue="No"
+                >
+                  <Select>
+                    <Option value="No">No</Option>
+                    <Option value="Yes">Yes</Option>
+                  </Select>
+                </Form.Item>
+              </Col>
+
+              <Col xs={24} md={12}>
+                <Form.Item label="Warranty Type" name="warrantyType">
+                  <Select placeholder="Select warranty type" allowClear>
+                    <Option value="On-site">On-site</Option>
+                    <Option value="Replacement">Replacement</Option>
+                    <Option value="Carry-in">Carry-in</Option>
+                  </Select>
+                </Form.Item>
+              </Col>
+
+              <Col xs={24} md={12}>
+                <Form.Item label="Warranty End Date" name="warrantyEndDate">
+                  <DatePicker style={{ width: "100%" }} format="DD/MM/YYYY" />
                 </Form.Item>
               </Col>
 

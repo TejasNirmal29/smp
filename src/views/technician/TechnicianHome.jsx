@@ -12,10 +12,15 @@ import {
   InboxOutlined,
   LineChartOutlined,
   QuestionCircleOutlined,
-  BulbOutlined,
   DollarOutlined,
   SolutionOutlined,
   SettingOutlined,
+  TagsOutlined,
+  FileSearchOutlined,
+  ShopOutlined,
+  ShoppingOutlined,
+  SafetyCertificateOutlined,
+  UserAddOutlined,
 } from "@ant-design/icons";
 import { useCompanyPath } from "@views/AuthContext.jsx";
 
@@ -29,14 +34,14 @@ export default function TechnicianHome({ onLogout }) {
       label: "Add Call",
       icon: <PlusCircleOutlined />,
       path: cp("/technician/add-call"),
-      color: "#00897b",
+      color: "#be3455",
     },
     {
       key: "all-calls",
       label: "All Calls",
       icon: <PhoneOutlined />,
       path: cp("/technician/all-calls"),
-      color: "#0277bd",
+      color: "#2980b9",
     },
     {
       key: "closed-calls",
@@ -47,16 +52,17 @@ export default function TechnicianHome({ onLogout }) {
     },
 
     /* ── Operations ── */
+
     {
-      key: "reminders",
-      label: "Reminders",
-      icon: <BellOutlined />,
-      path: cp("/technician/reminders"),
-      color: "#c0392b",
+      key: "vendor",
+      label: "Vendor",
+      icon: <ShopOutlined />,
+      path: cp("/technician/vendors"),
+      color: "#2e86c1",
     },
     {
       key: "enquiry",
-      label: "Enquiry",
+      label: "Sales Enquiry",
       icon: <FormOutlined />,
       path: cp("/technician/enquiry"),
       color: "#1abc9c",
@@ -68,13 +74,7 @@ export default function TechnicianHome({ onLogout }) {
       path: cp("/technician/travel"),
       color: "#2471a3",
     },
-    {
-      key: "inventory",
-      label: "Inventory",
-      icon: <InboxOutlined />,
-      path: cp("/technician/inventory"),
-      color: "#7d6608",
-    },
+
     {
       key: "performance",
       label: "Performance",
@@ -102,19 +102,10 @@ export default function TechnicianHome({ onLogout }) {
     /* ── Support ── */
     {
       key: "help",
-      label: "Help",
+      label: "Help & Tips",
       icon: <QuestionCircleOutlined />,
       path: cp("/technician/help"),
       color: "#5d6d7e",
-    },
-
-    /* ── Account ── */
-    {
-      key: "settings",
-      label: "Manage Profile & Password",
-      icon: <SettingOutlined />,
-      path: cp("/technician/change-password"),
-      color: "#784212",
     },
   ];
 

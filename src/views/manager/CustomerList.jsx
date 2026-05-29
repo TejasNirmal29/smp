@@ -156,8 +156,8 @@ export default function CustomerList() {
   return (
     <AppLayout>
       <PageShell
-        title="Companies"
-        subtitle="All registered companies"
+        title="Customers"
+        subtitle="All registered customers"
         backPath={cp("/manager/home")}
         accentColor={ACCENT}
       >
@@ -172,11 +172,11 @@ export default function CustomerList() {
         >
           <Space wrap>
             <Title level={5} style={{ margin: 0, color: "#555" }}>
-              {filtered.length} Compan{filtered.length !== 1 ? "ies" : "y"}
+              {filtered.length} Customer{filtered.length !== 1 ? "s" : ""}
             </Title>
             <Input
               prefix={<SearchOutlined style={{ color: "#aaa" }} />}
-              placeholder="Search by company, POC, city, email…"
+              placeholder="Search by customer, POC, city, email…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               style={{ width: 300 }}
@@ -196,7 +196,7 @@ export default function CustomerList() {
               height: 38,
             }}
           >
-            Add Company
+            Add Customer
           </Button>
         </Space>
 

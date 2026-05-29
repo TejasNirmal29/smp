@@ -41,13 +41,18 @@ const TECHNICIANS = [
   "Ravi Mehta",
   "Suresh Kumar",
 ];
-
-/* Handled By — top-level people responsible for the lead */
 const HANDLED_BY = [
   "Arjun Sharma",
   "Vijay Patil",
   "Ravi Mehta",
   "Suresh Kumar",
+];
+const DATE_FILTERS = [
+  "Today",
+  "Yesterday",
+  "This Week",
+  "This Month",
+  "Custom",
 ];
 
 const MOCK = [
@@ -107,14 +112,6 @@ const MOCK = [
   },
 ];
 
-const DATE_FILTERS = [
-  "Today",
-  "Yesterday",
-  "This Week",
-  "This Month",
-  "Custom",
-];
-
 function getDateRange(filter, custom) {
   const today = dayjs().startOf("day");
   if (filter === "Today") return [today, today.endOf("day")];
@@ -151,16 +148,16 @@ export default function Enquiry({ role = "manager" }) {
   });
 
   const handleAdd = (values) => {
-    setData((p) => [
-      ...p,
+    setData((prev) => [
+      ...prev,
       {
         ...values,
-        id: p.length + 1,
+        id: prev.length + 1,
         date: values.date?.format("YYYY-MM-DD"),
         followDate: values.followDate?.format("YYYY-MM-DD"),
       },
     ]);
-    message.success("Enquiry added!");
+    message.success("Sales enquiry added!");
     setModal(false);
     form.resetFields();
   };
@@ -211,8 +208,8 @@ export default function Enquiry({ role = "manager" }) {
   return (
     <AppLayout>
       <PageShell
-        title="Enquiry"
-        subtitle="Track all sales enquiries and follow-ups"
+        title="Sales Enquiry"
+        subtitle="Track sales enquiries, follow-ups, and order intent"
         backPath={backPath}
         accentColor="#1abc9c"
       >
@@ -226,7 +223,6 @@ export default function Enquiry({ role = "manager" }) {
             boxShadow: "0 6px 24px rgba(0,0,0,0.08)",
           }}
         >
-          {/* Toolbar */}
           <Flex
             justify="space-between"
             align="center"
@@ -265,7 +261,7 @@ export default function Enquiry({ role = "manager" }) {
               style={{ background: BRAND, borderColor: BRAND }}
               onClick={() => setModal(true)}
             >
-              Add Enquiry
+              Add Sales Enquiry
             </Button>
           </Flex>
 
@@ -278,9 +274,8 @@ export default function Enquiry({ role = "manager" }) {
           />
         </Card>
 
-        {/* Add Modal */}
         <Modal
-          title="Add New Enquiry"
+          title="Add New Sales Enquiry"
           open={modalOpen}
           onOk={() => form.submit()}
           onCancel={() => {
@@ -308,7 +303,6 @@ export default function Enquiry({ role = "manager" }) {
                   <DatePicker style={{ width: "100%" }} format="DD/MM/YYYY" />
                 </Form.Item>
               </Col>
-
               <Col xs={24} md={12}>
                 <Form.Item
                   label="Company Name"
@@ -318,7 +312,6 @@ export default function Enquiry({ role = "manager" }) {
                   <Input placeholder="Company name" />
                 </Form.Item>
               </Col>
-
               <Col xs={24} md={12}>
                 <Form.Item
                   label="Person Name"
@@ -328,7 +321,6 @@ export default function Enquiry({ role = "manager" }) {
                   <Input placeholder="Contact person" />
                 </Form.Item>
               </Col>
-
               <Col xs={24} md={12}>
                 <Form.Item
                   label="Contact 1"
@@ -338,13 +330,11 @@ export default function Enquiry({ role = "manager" }) {
                   <Input placeholder="Primary number" maxLength={10} />
                 </Form.Item>
               </Col>
-
               <Col xs={24} md={12}>
                 <Form.Item label="Contact 2" name="contact2">
                   <Input placeholder="Alternate number" maxLength={10} />
                 </Form.Item>
               </Col>
-
               <Col xs={24} md={12}>
                 <Form.Item
                   label="Email Id"
@@ -354,7 +344,6 @@ export default function Enquiry({ role = "manager" }) {
                   <Input placeholder="email@company.com" />
                 </Form.Item>
               </Col>
-
               <Col xs={24}>
                 <Form.Item
                   label="Address"
@@ -364,7 +353,6 @@ export default function Enquiry({ role = "manager" }) {
                   <Input placeholder="Full address" />
                 </Form.Item>
               </Col>
-
               <Col xs={24} md={12}>
                 <Form.Item
                   label="Interested For"
@@ -374,13 +362,11 @@ export default function Enquiry({ role = "manager" }) {
                   <Input placeholder="Product / service interested in" />
                 </Form.Item>
               </Col>
-
               <Col xs={24} md={12}>
                 <Form.Item label="Order Value (₹)" name="orderValue">
                   <Input type="number" placeholder="Expected order value" />
                 </Form.Item>
               </Col>
-
               <Col xs={24} md={12}>
                 <Form.Item
                   label="Follow Date"
@@ -390,8 +376,6 @@ export default function Enquiry({ role = "manager" }) {
                   <DatePicker style={{ width: "100%" }} format="DD/MM/YYYY" />
                 </Form.Item>
               </Col>
-
-              {/* Handled By — replaces old "Staff", top-level owner of this lead */}
               <Col xs={24} md={12}>
                 <Form.Item
                   label="Handled By"
@@ -402,7 +386,7 @@ export default function Enquiry({ role = "manager" }) {
                       message: "Select who is handling this lead",
                     },
                   ]}
-                  extra="The senior person responsible for closing this enquiry"
+                  extra="The senior person responsible for closing this sales enquiry"
                 >
                   <Select placeholder="Select responsible person">
                     {HANDLED_BY.map((h) => (
@@ -413,8 +397,6 @@ export default function Enquiry({ role = "manager" }) {
                   </Select>
                 </Form.Item>
               </Col>
-
-              {/* Technician — the field-level person who will follow up */}
               <Col xs={24} md={12}>
                 <Form.Item
                   label="Technician"
@@ -430,7 +412,6 @@ export default function Enquiry({ role = "manager" }) {
                   </Select>
                 </Form.Item>
               </Col>
-
               <Col xs={24} md={12}>
                 <Form.Item
                   label="Color Code"
@@ -446,19 +427,16 @@ export default function Enquiry({ role = "manager" }) {
                   </Select>
                 </Form.Item>
               </Col>
-
               <Col xs={24} md={12}>
                 <Form.Item label="Reference" name="reference">
                   <Input placeholder="How did they find us?" />
                 </Form.Item>
               </Col>
-
               <Col xs={24} md={12}>
                 <Form.Item label="Response" name="response">
                   <Input placeholder="Customer response" />
                 </Form.Item>
               </Col>
-
               <Col xs={24}>
                 <Form.Item label="Comment" name="description">
                   <TextArea

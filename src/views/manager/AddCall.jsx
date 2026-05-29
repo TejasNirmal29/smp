@@ -11,21 +11,20 @@ import {
   Col,
   message,
   Divider,
-  Tag,
-  Space,
-  Typography,
+  DatePicker,
 } from "antd";
-import {
-  PlusOutlined,
-  DeleteOutlined,
-  AppstoreAddOutlined,
-} from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import { useCompanyPath } from "@views/AuthContext.jsx";
+import {
+  addAuditLog,
+  getCategories,
+  getVendors,
+  getWarrantyClaims,
+  setWarrantyClaims,
+} from "@utils/appState";
 
 const { Option } = Select;
 const { TextArea } = Input;
-const { Text } = Typography;
 
 const BRAND = "#701a40";
 
@@ -66,27 +65,13 @@ const technicians = [
   { id: 4, name: "Suresh Kumar" },
 ];
 
-/* Default product categories */
-const DEFAULT_CATEGORIES = [
-  { value: "Laptop", label: "💻 Laptop", isDefault: true },
-  { value: "Desktop", label: "🖥️ Desktop Workstation", isDefault: true },
-  { value: "Workstation", label: "⚙️ Workstation", isDefault: true },
-  { value: "Switches", label: "🔀 Network Switches", isDefault: true },
-  { value: "Server", label: "📦 Server", isDefault: true },
-  { value: "Firewall", label: "🛡️ Firewall", isDefault: true },
-  { value: "Storage", label: "💾 Storage", isDefault: true },
-  { value: "Other", label: "📱 Other", isDefault: true },
-];
-
 export default function ManagerAddCall() {
   const [form] = Form.useForm();
-  const [categoryForm] = Form.useForm();
   const navigate = useNavigate();
   const cp = useCompanyPath();
 
-  const [productCategories, setProductCategories] =
-    useState(DEFAULT_CATEGORIES);
-  const [showCategoryManager, setShowCategoryManager] = useState(false);
+  const [productCategories] = useState(getCategories());
+  const vendors = getVendors();
 
   // Company select auto-fills company phone & email only
   const onCustomerChange = (value) => {
@@ -105,36 +90,37 @@ export default function ManagerAddCall() {
 
   const onFinish = (values) => {
     console.log("New Call:", values);
+    const selectedCustomer = customers.find(
+      (customer) => customer.phone === values.customer,
+    );
+    if (values.warrantyClaim === "Yes") {
+      const nextClaims = [
+        {
+          id: Date.now(),
+          ticketNo: `TKT-${Date.now().toString().slice(-6)}`,
+          serialNumber: values.serialNumber || "",
+          customer: selectedCustomer?.name || values.customer,
+          vendor: values.vendor || "Open vendor",
+          product: values.product,
+          warrantyType: values.warrantyType || "Replacement",
+          status: "Open",
+          filedOn: new Date().toISOString().slice(0, 10),
+          expiry: values.warrantyEndDate?.format("YYYY-MM-DD") || "",
+        },
+        ...getWarrantyClaims(),
+      ];
+      setWarrantyClaims(nextClaims);
+    }
+    addAuditLog({
+      actor: "Manager",
+      role: "manager",
+      action: "Added service call",
+      module: "Calls",
+      status: "success",
+    });
     message.success("Call added successfully!");
     form.resetFields();
     navigate(cp("/manager/all-calls"));
-  };
-
-  const handleAddCategory = () => {
-    categoryForm.validateFields().then((vals) => {
-      const emoji = vals.emoji?.trim() || "🔧";
-      const name = vals.categoryName?.trim();
-      if (!name) return;
-
-      const value = name.replace(/\s+/g, "_").toUpperCase();
-
-      if (productCategories.some((c) => c.value === value)) {
-        message.error("Category already exists!");
-        return;
-      }
-
-      setProductCategories((prev) => [
-        ...prev,
-        { value, label: `${emoji} ${name}`, isDefault: false },
-      ]);
-      categoryForm.resetFields();
-      message.success(`Category "${name}" added!`);
-    });
-  };
-
-  const handleDeleteCategory = (value) => {
-    setProductCategories((prev) => prev.filter((c) => c.value !== value));
-    message.info("Category removed.");
   };
 
   return (
@@ -254,6 +240,16 @@ export default function ManagerAddCall() {
                 </Form.Item>
               </Col>
 
+              <Col xs={24} md={12}>
+                <Form.Item
+                  label="Serial Number"
+                  name="serialNumber"
+                  extra="Enter the device serial number for warranty tracking"
+                >
+                  <Input placeholder="SRL-LAP-1001" />
+                </Form.Item>
+              </Col>
+
               {/* ── Technician ── */}
               <Col xs={24} md={12}>
                 <Form.Item
@@ -285,6 +281,51 @@ export default function ManagerAddCall() {
                     <Option value="High">High</Option>
                     <Option value="Urgent">Urgent</Option>
                   </Select>
+                </Form.Item>
+              </Col>
+
+              <Col xs={24} md={12}>
+                <Form.Item
+                  label="Vendor"
+                  name="vendor"
+                  extra="Assign the ticket to a specific vendor when needed"
+                >
+                  <Select placeholder="Select vendor" allowClear>
+                    {vendors.map((vendor) => (
+                      <Option key={vendor.id} value={vendor.name}>
+                        {vendor.name}
+                      </Option>
+                    ))}
+                  </Select>
+                </Form.Item>
+              </Col>
+
+              <Col xs={24} md={12}>
+                <Form.Item
+                  label="Warranty Claim"
+                  name="warrantyClaim"
+                  initialValue="No"
+                >
+                  <Select>
+                    <Option value="No">No</Option>
+                    <Option value="Yes">Yes</Option>
+                  </Select>
+                </Form.Item>
+              </Col>
+
+              <Col xs={24} md={12}>
+                <Form.Item label="Warranty Type" name="warrantyType">
+                  <Select placeholder="Select warranty type" allowClear>
+                    <Option value="On-site">On-site</Option>
+                    <Option value="Replacement">Replacement</Option>
+                    <Option value="Carry-in">Carry-in</Option>
+                  </Select>
+                </Form.Item>
+              </Col>
+
+              <Col xs={24} md={12}>
+                <Form.Item label="Warranty End Date" name="warrantyEndDate">
+                  <DatePicker style={{ width: "100%" }} format="DD/MM/YYYY" />
                 </Form.Item>
               </Col>
 
@@ -365,122 +406,6 @@ export default function ManagerAddCall() {
               Add Call
             </Button>
           </Form>
-        </Card>
-
-        {/* ── Manager-Only: Custom Product Category Manager ── */}
-        <Card
-          bordered={false}
-          style={{
-            maxWidth: 760,
-            width: "100%",
-            borderRadius: 16,
-            boxShadow: "0 6px 24px rgba(0,0,0,0.08)",
-          }}
-          title={
-            <Space>
-              <AppstoreAddOutlined style={{ color: BRAND }} />
-              <span style={{ color: BRAND, fontWeight: 700 }}>
-                Manage Product Categories
-              </span>
-              <Tag color="volcano" style={{ fontSize: 11 }}>
-                Manager Only
-              </Tag>
-            </Space>
-          }
-          extra={
-            <Button
-              type="link"
-              style={{ color: BRAND, fontWeight: 600 }}
-              onClick={() => setShowCategoryManager((v) => !v)}
-            >
-              {showCategoryManager ? "Hide" : "Expand"}
-            </Button>
-          }
-        >
-          {showCategoryManager && (
-            <>
-              <Form
-                form={categoryForm}
-                layout="inline"
-                style={{ marginBottom: 20, flexWrap: "wrap", gap: 8 }}
-              >
-                <Form.Item
-                  name="emoji"
-                  style={{ width: 80, marginBottom: 8 }}
-                  tooltip="Paste an emoji (optional)"
-                >
-                  <Input size="large" placeholder="🔧" maxLength={4} />
-                </Form.Item>
-                <Form.Item
-                  name="categoryName"
-                  rules={[{ required: true, message: "Enter category name" }]}
-                  style={{ flex: 1, minWidth: 180, marginBottom: 8 }}
-                >
-                  <Input
-                    size="large"
-                    placeholder="Category name (e.g. Printer)"
-                  />
-                </Form.Item>
-                <Form.Item style={{ marginBottom: 8 }}>
-                  <Button
-                    type="primary"
-                    icon={<PlusOutlined />}
-                    size="large"
-                    style={{ background: BRAND, borderColor: BRAND }}
-                    onClick={handleAddCategory}
-                  >
-                    Add Category
-                  </Button>
-                </Form.Item>
-              </Form>
-
-              <Divider
-                orientation="left"
-                style={{ fontSize: 13, color: "#888" }}
-              >
-                Current Categories
-              </Divider>
-
-              <Space wrap>
-                {productCategories.map((cat) => (
-                  <Tag
-                    key={cat.value}
-                    closable={!cat.isDefault}
-                    onClose={() => handleDeleteCategory(cat.value)}
-                    closeIcon={
-                      !cat.isDefault ? (
-                        <DeleteOutlined
-                          style={{ fontSize: 11, marginLeft: 4 }}
-                        />
-                      ) : null
-                    }
-                    style={{
-                      fontSize: 14,
-                      padding: "5px 12px",
-                      borderRadius: 8,
-                      background: cat.isDefault ? "#f5f5f5" : "#fce4ec",
-                      border: cat.isDefault
-                        ? "1px solid #d9d9d9"
-                        : `1px solid ${BRAND}55`,
-                      color: cat.isDefault ? "#444" : BRAND,
-                      cursor: "default",
-                    }}
-                  >
-                    {cat.label}
-                  </Tag>
-                ))}
-              </Space>
-
-              <Text
-                type="secondary"
-                style={{ display: "block", marginTop: 16, fontSize: 12 }}
-              >
-                * Default categories (grey) cannot be deleted. Custom categories
-                (pink) can be removed. Changes apply immediately to the Product
-                Type dropdown above.
-              </Text>
-            </>
-          )}
         </Card>
       </PageShell>
     </AppLayout>

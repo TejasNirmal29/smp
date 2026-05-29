@@ -1,3 +1,31 @@
+/* Home search input */
+.home-search-input.ant-input-affix-wrapper {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.home-search-input.ant-input-affix-wrapper:hover,
+.home-search-input.ant-input-affix-wrapper:focus,
+.home-search-input.ant-input-affix-wrapper-focused {
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.home-search-input .ant-input {
+  background: transparent !important;
+  color: #fff !important;
+}
+
+.home-search-input .ant-input::placeholder {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.home-search-input .ant-input-clear-icon {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
 /* index.css or App.css */
 :root {
   --background: #ffff;

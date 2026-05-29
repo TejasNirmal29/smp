@@ -27,8 +27,8 @@ export default function AddCustomer() {
   return (
     <AppLayout>
       <PageShell
-        title="Add Company"
-        subtitle="Register a new company"
+        title="Add Customer"
+        subtitle="Register a new customer"
         backPath={cp("/manager/customers")}
         accentColor={ACCENT}
       >
@@ -173,7 +173,7 @@ export default function AddCustomer() {
                     fontWeight: 600,
                   }}
                 >
-                  Save Company
+                  Save Customer
                 </Button>
               </Col>
 

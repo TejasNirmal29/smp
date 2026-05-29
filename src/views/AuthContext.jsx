@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 /* ── Slugify company name → URL-safe string ─────────────────
    "Tata Consultancy Services (TCS)" → "tata-consultancy-services-tcs"
@@ -25,8 +25,12 @@ export function AuthProvider({ children }) {
 
   const logout = () => setUser(null);
 
+  const updateUser = (patch) => {
+    setUser((prev) => (prev ? { ...prev, ...patch } : prev));
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, login, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );
@@ -38,24 +42,22 @@ export function useAuth() {
 }
 
 /* ── useCompanyNav ───────────────────────────────────────────
-   Drop-in replacement for useNavigate() that automatically
-   prefixes every path with /:company.
+   Drop-in replacement for useNavigate() that keeps paths as-is.
 
    Usage (in any page):
      const nav = useCompanyNav();
-     nav("/manager/all-calls");   →  navigates to /tcs/manager/all-calls
+     nav("/manager/all-calls");   →  navigates to /manager/all-calls
 ────────────────────────────────────────────────────────────── */
 export function useCompanyNav() {
   const navigate = useNavigate();
-  const { company } = useParams();
 
   return (path, options) => {
-    navigate(`/${company}${path}`, options);
+    navigate(path, options);
   };
 }
 
 /* ── useCompanyPath ──────────────────────────────────────────
-   Returns a path string prefixed with /:company.
+   Returns a path string unchanged.
    Useful for backPath props, hrefs, Link to= etc.
 
    Usage:
@@ -63,6 +65,5 @@ export function useCompanyNav() {
      <PageShell backPath={cp("/manager/home")} />
 ────────────────────────────────────────────────────────────── */
 export function useCompanyPath() {
-  const { company } = useParams();
-  return (path) => `/${company}${path}`;
+  return (path) => path;
 }
